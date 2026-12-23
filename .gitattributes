@@ -23,6 +23,9 @@ datasets/*/countries.js     -text
 datasets/*/divisions.json   -text
 datasets/*/divisions.csv    -text
 datasets/*/divisions.js     -text
+datasets/*/airports.json    -text
+datasets/*/airports.csv     -text
+datasets/*/airports.js      -text
 
 # ── 国旗 SVG：按上游原样入库，禁止 EOL 归一化，保证 --check 跨平台逐字节一致
 datasets/*/flags/*.svg      -text
