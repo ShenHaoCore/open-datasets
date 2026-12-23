@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS geo_division (
     parent_code      VARCHAR(32)    NULL,
     depth            SMALLINT       NOT NULL,
     name_local       VARCHAR(128)   NOT NULL,
-    name_local_short VARCHAR(64)    NOT NULL DEFAULT '',
     name_en          VARCHAR(128)   NOT NULL DEFAULT '',
     name_zh          VARCHAR(128)   NOT NULL DEFAULT '',
     type             VARCHAR(32)    NOT NULL,
@@ -37,11 +36,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS geo_division_code_iso_uk
 CREATE INDEX IF NOT EXISTS geo_division_children_idx
     ON geo_division (country, parent_code);
 
-CREATE INDEX IF NOT EXISTS geo_division_depth_idx
-    ON geo_division (country, depth);
-
 CREATE INDEX IF NOT EXISTS geo_division_sort_key_idx
-    ON geo_division (country, sort_key);
+    ON geo_division (country, sort_key, code);
 
 COMMENT ON TABLE geo_division IS '全球行政区划自连表；联动 country + parent_code；国家见 countries';
 
@@ -52,7 +48,6 @@ COMMENT ON COLUMN geo_division.code_iso IS 'ISO 3166-2；无则为 NULL';
 COMMENT ON COLUMN geo_division.parent_code IS '上级 code；一级为 NULL';
 COMMENT ON COLUMN geo_division.depth IS '树深度：根=1，子=父+1';
 COMMENT ON COLUMN geo_division.name_local IS '当地名称（主展示）';
-COMMENT ON COLUMN geo_division.name_local_short IS '当地简称';
 COMMENT ON COLUMN geo_division.name_en IS '英文译名；同当地名则空';
 COMMENT ON COLUMN geo_division.name_zh IS '中文译名；同当地名则空';
 COMMENT ON COLUMN geo_division.type IS '类型机读值（国别口径）';

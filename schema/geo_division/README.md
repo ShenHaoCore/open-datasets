@@ -34,6 +34,8 @@ sqlcmd -S localhost -d your_db -E -b -i schema/geo_division/mssql/002_seed_geo_d
 
 播种是**幂等**的：先按 `country IN ('CN','US')` 删掉本批数据再整批重插。
 因为主键是自然键 `(country, code)`，重播种不会产生代理键漂移，下游外键不受影响。
+播种结束会自动刷新统计信息（PostgreSQL 执行 `ANALYZE geo_division;`，SQL Server 执行
+`UPDATE STATISTICS dbo.geo_division WITH FULLSCAN;`），避免批量导入后执行计划沿用旧统计。
 
 ### SQL Server 侧两个必读的坑
 
@@ -59,7 +61,6 @@ sqlcmd -S localhost -d your_db -E -b -i schema/geo_division/mssql/002_seed_geo_d
 | `parent_code` | `VARCHAR(32)` | 是 | 同国上级 `code`；一级为 `NULL` |
 | `depth` | `SMALLINT` | 否 | 树深度：根=`1`，子=`父 depth + 1`（直辖市区县多为 `2`） |
 | `name_local` | `VARCHAR(128)` | 否 | 当地官方名（主展示名） |
-| `name_local_short` | `VARCHAR(64)` | 否 | 当地简称 |
 | `name_en` | `VARCHAR(128)` | 否 | 英文**译名**；与当地名相同时留空 |
 | `name_zh` | `VARCHAR(128)` | 否 | 中文**译名**；与当地名相同时留空 |
 | `type` | `VARCHAR(32)` | 否 | 行政类型机读值；**国别口径**（`province` / `municipality` / `district`…） |
@@ -76,7 +77,7 @@ COALESCE(NULLIF(name_zh, ''), name_local)
 COALESCE(NULLIF(name_en, ''), name_local)
 ```
 
-播种约定：CN 当地名即中文 → 只填 `name_local*`，`name_zh` 空；
+播种约定：CN 当地名即中文 → 只填 `name_local`，`name_zh` 空；
 US 当地名即英文 → 只填 `name_local`，`name_en` 空，州级中文进 `name_zh`（优先简称如「加州」）。
 
 ## 层级与容易踩的语义
@@ -84,7 +85,9 @@ US 当地名即英文 → 只填 `name_local`，`name_en` 空，州级中文进 
 1. **`depth` 是树深度，不是行政大档。** 直辖市区县 `depth=2`，普通省市区 `depth=3`；
    「是省还是区」看 `type`，不要用 `depth` 当省/市/县。
 2. **`sort_key` 不是唯一键。** 唯一键是 `(country, code)`。CN/US 播种时由数据集
-   `code6` 映射而来；别国可自定补齐规则，或留空。
+   `code6` 映射而来；别国可自定补齐规则，或留空。直筒子市等存在同 `sort_key` 多行，
+   排序/分页请用 `ORDER BY sort_key, code`；`(country, sort_key, code)` 索引已覆盖这一顺序。
+   `depth` 只有少数几个值、区分度低，因此不单独建索引；层级查询走 `(country, parent_code)`。
 3. **`type` 是细分类机读值。** CN 如 `municipality`、`province`、`district`；
    US 如 `state`、`parish`。解读必须带 `country`（两边都有 `district` 等词）。
    中文标签用应用侧小字典，或看 `cn-divisions` / `us-divisions` 的 `type_zh`，不入库。
@@ -94,7 +97,7 @@ US 当地名即英文 → 只填 `name_local`，`name_en` 空，州级中文进 
 
 ## 从本仓库导入的口径
 
-- `cn-divisions` → `country='CN'`；`code6`→`sort_key`；`depth` 由 `parent_code` 算出；`type` 原样落入（`type_zh` 不入库）
+- `cn-divisions` → `country='CN'`；`code6`→`sort_key`；`depth` 由 `parent_code` 算出；`type` 原样落入（`name_zh_short` / `type_zh` 不入库，简称属于展示派生）
 - `us-divisions` → `country='US'`；同上（`level` / `type_zh` / `capital_*` 不入库）
 
 ## 重建与自证

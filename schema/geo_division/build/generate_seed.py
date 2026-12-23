@@ -40,7 +40,6 @@ COLS = [
     "parent_code",
     "depth",
     "name_local",
-    "name_local_short",
     "name_en",
     "name_zh",
     "type",
@@ -89,9 +88,8 @@ def load_rows() -> list[dict]:
                 "sort_key": r.get("code6") or r["code"],
                 "code_iso": r.get("iso3166_2") or None,
                 "parent_code": r.get("parent_code") or None,
-                # 当地名即中文：只写入 name_local*，name_zh 留空避免双写
+                # 当地名即中文：只写入 name_local，name_zh 留空避免双写
                 "name_local": r["name_zh"],
-                "name_local_short": r.get("name_zh_short") or "",
                 "name_en": r.get("name_en") or "",
                 "name_zh": "",
                 "type": r.get("type") or "",
@@ -112,7 +110,6 @@ def load_rows() -> list[dict]:
                 "parent_code": r.get("parent_code") or None,
                 # 当地名即英文：只写入 name_local，name_en 留空避免双写
                 "name_local": r["name_en"],
-                "name_local_short": "",
                 "name_en": "",
                 "name_zh": name_zh,
                 "type": r.get("type") or "",
@@ -219,6 +216,9 @@ def render_pg_up(rows: list[dict]) -> str:
     ]
     parts.extend(render_batches(rows, "pg", PG_EOL))
     parts.append("COMMIT;")
+    parts.append("")
+    parts.append("-- 播种后刷新统计信息，避免执行计划沿用旧统计")
+    parts.append("ANALYZE geo_division;")
     return PG_EOL.join(parts) + PG_EOL
 
 
@@ -254,6 +254,10 @@ def render_mssql_up(rows: list[dict]) -> str:
     ]
     parts.extend(render_batches(rows, "mssql", MSSQL_EOL))
     parts.append("COMMIT TRANSACTION;")
+    parts.append("GO")
+    parts.append("")
+    parts.append("-- 播种后刷新统计信息，避免执行计划沿用旧统计")
+    parts.append("UPDATE STATISTICS dbo.geo_division WITH FULLSCAN;")
     parts.append("GO")
     return MSSQL_EOL.join(parts) + MSSQL_EOL
 

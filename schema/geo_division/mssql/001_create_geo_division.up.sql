@@ -27,7 +27,6 @@ BEGIN
         parent_code      NVARCHAR(32)   NULL,
         depth            SMALLINT       NOT NULL,
         name_local       NVARCHAR(128)  NOT NULL,
-        name_local_short NVARCHAR(64)   NOT NULL CONSTRAINT DF_geo_division_name_local_short DEFAULT (N''),
         name_en          NVARCHAR(128)  NOT NULL CONSTRAINT DF_geo_division_name_en DEFAULT (N''),
         name_zh          NVARCHAR(128)  NOT NULL CONSTRAINT DF_geo_division_name_zh DEFAULT (N''),
         type             NVARCHAR(32)   NOT NULL,
@@ -72,23 +71,12 @@ GO
 
 IF NOT EXISTS (
     SELECT 1 FROM sys.indexes
-    WHERE name = N'IX_geo_division_depth'
-      AND object_id = OBJECT_ID(N'dbo.geo_division')
-)
-BEGIN
-    CREATE NONCLUSTERED INDEX IX_geo_division_depth
-        ON dbo.geo_division (country, depth);
-END
-GO
-
-IF NOT EXISTS (
-    SELECT 1 FROM sys.indexes
     WHERE name = N'IX_geo_division_sort_key'
       AND object_id = OBJECT_ID(N'dbo.geo_division')
 )
 BEGIN
     CREATE NONCLUSTERED INDEX IX_geo_division_sort_key
-        ON dbo.geo_division (country, sort_key);
+        ON dbo.geo_division (country, sort_key, code);
 END
 GO
 
@@ -113,7 +101,6 @@ BEGIN
         (N'parent_code',      N'上级 code；一级为 NULL'),
         (N'depth',            N'树深度：根=1，子=父+1'),
         (N'name_local',       N'当地名称（主展示）'),
-        (N'name_local_short', N'当地简称'),
         (N'name_en',          N'英文译名；同当地名则空'),
         (N'name_zh',          N'中文译名；同当地名则空'),
         (N'type',             N'类型机读值（国别口径）'),
