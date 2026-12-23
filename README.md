@@ -10,6 +10,7 @@
 | [countries](datasets/countries/) | 国家主数据（ISO/首都/区域/坐标/货币/语言等）+ 电话区号 + 准确国旗 SVG | 244 条 · 244 张 SVG | `intl-tel-input` + `countries`（npm: world-countries）+ `svg-country-flags`（`AC` 补自 flag-icons） | MIT / ODbL-1.0（详见数据集说明） |
 | [cn-divisions](datasets/cn-divisions/) | 中国省/地级/区县自连表：区划代码、上级、层级、中英文名（省级）、类型 | 3345 条（34 省 + 365 地级 + 2946 区县） | GB/T 2260 + ISO 3166-2:CN + china-division 2.7.0 | 公开标准事实 / MIT（详见数据集说明） |
 | [us-divisions](datasets/us-divisions/) | 美国州+县自连表：FIPS、上级、层级、中英文名/首府（州级）、类型 | 3193 条（51 州 + 3142 县） | states.source + Census national_county2020 | 公开标准事实（详见数据集说明） |
+| [airports](datasets/airports/) | 全球有 IATA 的大/中/小型机场：三字码、ICAO、名称、国家/城市、坐标、类型 | 8798 条 | OurAirports airports.csv | 公有领域 / Unlicense（详见数据集说明） |
 
 ## 目录约定
 
@@ -40,6 +41,9 @@ https://cdn.jsdelivr.net/gh/ShenHaoCore/open-datasets@main/datasets/cn-divisions
 
 https://raw.githubusercontent.com/ShenHaoCore/open-datasets/main/datasets/us-divisions/divisions.json
 https://cdn.jsdelivr.net/gh/ShenHaoCore/open-datasets@main/datasets/us-divisions/divisions.json
+
+https://raw.githubusercontent.com/ShenHaoCore/open-datasets/main/datasets/airports/airports.json
+https://cdn.jsdelivr.net/gh/ShenHaoCore/open-datasets@main/datasets/airports/airports.json
 ```
 
 ## 许可

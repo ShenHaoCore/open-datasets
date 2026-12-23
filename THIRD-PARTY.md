@@ -41,6 +41,17 @@
 - 县级中文名本版未收录。见 `datasets/us-divisions/build/generate.py`。
 - 本数据集的生成脚本与文档：MIT。
 
+## airports
+
+| 来源 | 版本 | 用到的部分 | 许可 |
+|---|---|---|---|
+| [OurAirports](https://ourairports.com/data/)（[ourairports-data](https://github.com/davidmegginson/ourairports-data)） | 快照 `build/airports.source.csv` | 有 IATA 的 large/medium/small 机场主字段 | 公有领域（Unlicense）；建议署名 |
+| [Wikidata](https://www.wikidata.org/) | 快照 `build/name_zh.source.json` | IATA（P238）对应中文标签 | [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing) |
+
+- 过滤掉 heliport / closed / seaplane_base 等；只要有 IATA 的大中小型机场。见 `datasets/airports/build/generate.py`。
+- 中文名：Wikidata + `name_zh.overrides.json`；未全覆盖。
+- 本数据集的生成脚本与文档：MIT。
+
 ## 新增数据集时
 
 在本文件追加一节，写明上游名称、版本、许可与署名要求。仓库级的 MIT 只覆盖脚本与文档。

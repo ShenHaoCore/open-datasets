@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+tmp-*
+_wd_urls.txt
