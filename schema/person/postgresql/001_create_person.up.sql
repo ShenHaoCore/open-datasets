@@ -72,7 +72,7 @@ CREATE INDEX IF NOT EXISTS person_match_idx
 
 CREATE INDEX IF NOT EXISTS person_merged_into_idx
     ON person (merged_into)
- WHERE merged_into IS NOT NULL;
+    WHERE merged_into IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS person_contact (
     id                  BIGINT        GENERATED ALWAYS AS IDENTITY,
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS person_contact (
 
 CREATE UNIQUE INDEX IF NOT EXISTS person_contact_primary_uk
     ON person_contact (person_id, contact_type)
- WHERE is_primary;
+    WHERE is_primary;
 
 CREATE TABLE IF NOT EXISTS person_measurement (
     id                  BIGINT        GENERATED ALWAYS AS IDENTITY,

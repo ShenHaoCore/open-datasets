@@ -101,13 +101,13 @@ CREATE TRIGGER identity_document_forbid_no_change_trg
     FOR EACH ROW EXECUTE FUNCTION identity_document_forbid_no_change();
 
 CREATE TABLE IF NOT EXISTS identity_document_access_log (
-    id          BIGINT      GENERATED ALWAYS AS IDENTITY,
-    doc_id      UUID        NOT NULL,
-    actor_id    UUID        NOT NULL,
-    action      VARCHAR(16) NOT NULL,
-    purpose     VARCHAR(64) NOT NULL,
-    request_id  VARCHAR(64) NOT NULL DEFAULT '',
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    id                  BIGINT        GENERATED ALWAYS AS IDENTITY,
+    doc_id              UUID          NOT NULL,
+    actor_id            UUID          NOT NULL,
+    action              VARCHAR(16)   NOT NULL,
+    purpose             VARCHAR(64)   NOT NULL,
+    request_id          VARCHAR(64)   NOT NULL DEFAULT '',
+    created_at          TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
 
     CONSTRAINT identity_document_access_log_pk PRIMARY KEY (id),
     CONSTRAINT identity_document_access_log_action_ck

@@ -1,5 +1,5 @@
 ﻿-- geo_division：全球行政区划自连表（SQL Server）
--- 主键 (country, code)；下级按 (country, parent_code) 查；国家层见 datasets/countries
+-- 主键 (country, code)；下级按 (country, parent_code) 查；国家层见 schema/countries（源数据 datasets/countries）
 --
 -- 两个 sqlcmd 相关的坑，改本文件前务必先读：
 --   1. 本表带**过滤索引**（UQ_geo_division_code_iso），建它与之后任何 DML 都要求
@@ -20,28 +20,36 @@ BEGIN TRANSACTION;
 IF OBJECT_ID(N'dbo.geo_division', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.geo_division (
-        country          CHAR(2)        NOT NULL,
-        code             NVARCHAR(32)   NOT NULL,
-        sort_key         NVARCHAR(32)   NOT NULL CONSTRAINT DF_geo_division_sort_key DEFAULT (N''),
-        code_iso         NVARCHAR(16)   NULL,
-        parent_code      NVARCHAR(32)   NULL,
-        depth            SMALLINT       NOT NULL,
-        name_local       NVARCHAR(128)  NOT NULL,
-        name_en          NVARCHAR(128)  NOT NULL CONSTRAINT DF_geo_division_name_en DEFAULT (N''),
-        name_zh          NVARCHAR(128)  NOT NULL CONSTRAINT DF_geo_division_name_zh DEFAULT (N''),
-        type             NVARCHAR(32)   NOT NULL,
-        abbrev           NVARCHAR(16)   NOT NULL CONSTRAINT DF_geo_division_abbrev DEFAULT (N''),
-        status           NVARCHAR(16)   NOT NULL CONSTRAINT DF_geo_division_status DEFAULT (N'active'),
-        updated_at       DATETIMEOFFSET NOT NULL CONSTRAINT DF_geo_division_updated_at DEFAULT (SYSUTCDATETIME()),
+        country             CHAR(2)          NOT NULL,
+        code                NVARCHAR(32)     NOT NULL,
+        sort_key            NVARCHAR(32)     NOT NULL
+            CONSTRAINT DF_geo_division_sort_key DEFAULT (N''),
+        code_iso            NVARCHAR(16)     NULL,
+        parent_code         NVARCHAR(32)     NULL,
+        depth               SMALLINT         NOT NULL,
+        name_local          NVARCHAR(128)    NOT NULL,
+        name_en             NVARCHAR(128)    NOT NULL
+            CONSTRAINT DF_geo_division_name_en DEFAULT (N''),
+        name_zh             NVARCHAR(128)    NOT NULL
+            CONSTRAINT DF_geo_division_name_zh DEFAULT (N''),
+        type                NVARCHAR(32)     NOT NULL,
+        abbrev              NVARCHAR(16)     NOT NULL
+            CONSTRAINT DF_geo_division_abbrev DEFAULT (N''),
+        status              NVARCHAR(16)     NOT NULL
+            CONSTRAINT DF_geo_division_status DEFAULT (N'active'),
+        updated_at          DATETIMEOFFSET   NOT NULL
+            CONSTRAINT DF_geo_division_updated_at DEFAULT (SYSUTCDATETIME()),
 
         CONSTRAINT PK_geo_division PRIMARY KEY CLUSTERED (country, code),
-        CONSTRAINT FK_geo_division_parent FOREIGN KEY (country, parent_code)
-            REFERENCES dbo.geo_division (country, code),
-        CONSTRAINT CK_geo_division_depth CHECK (depth >= 1),
+        CONSTRAINT FK_geo_division_parent
+            FOREIGN KEY (country, parent_code) REFERENCES dbo.geo_division (country, code),
+        CONSTRAINT CK_geo_division_depth
+            CHECK (depth >= 1),
         CONSTRAINT CK_geo_division_parent_root
             CHECK (CASE WHEN parent_code IS NULL THEN 1 ELSE 0 END
-                 = CASE WHEN depth = 1 THEN 1 ELSE 0 END),
-        CONSTRAINT CK_geo_division_status CHECK (status IN (N'active', N'deprecated'))
+                   = CASE WHEN depth = 1 THEN 1 ELSE 0 END),
+        CONSTRAINT CK_geo_division_status
+            CHECK (status IN (N'active', N'deprecated'))
     );
 END
 GO

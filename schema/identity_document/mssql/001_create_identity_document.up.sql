@@ -135,14 +135,14 @@ GO
 IF OBJECT_ID(N'dbo.identity_document_access_log', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.identity_document_access_log (
-        id          BIGINT           IDENTITY(1, 1) NOT NULL,
-        doc_id      UNIQUEIDENTIFIER NOT NULL,
-        actor_id    UNIQUEIDENTIFIER NOT NULL,
-        action      NVARCHAR(16)     NOT NULL,
-        purpose     NVARCHAR(64)     NOT NULL,
-        request_id  NVARCHAR(64)     NOT NULL
+        id                  BIGINT           IDENTITY(1, 1) NOT NULL,
+        doc_id              UNIQUEIDENTIFIER NOT NULL,
+        actor_id            UNIQUEIDENTIFIER NOT NULL,
+        action              NVARCHAR(16)     NOT NULL,
+        purpose             NVARCHAR(64)     NOT NULL,
+        request_id          NVARCHAR(64)     NOT NULL
             CONSTRAINT DF_identity_document_access_log_request DEFAULT (N''),
-        created_at  DATETIMEOFFSET   NOT NULL
+        created_at          DATETIMEOFFSET   NOT NULL
             CONSTRAINT DF_identity_document_access_log_created_at DEFAULT (SYSUTCDATETIME()),
 
         CONSTRAINT PK_identity_document_access_log PRIMARY KEY CLUSTERED (id),

@@ -6678,5 +6678,4 @@ INSERT INTO geo_division (country, code, sort_key, code_iso, parent_code, depth,
 
 COMMIT;
 
--- 播种后刷新统计信息，避免执行计划沿用旧统计
 ANALYZE geo_division;

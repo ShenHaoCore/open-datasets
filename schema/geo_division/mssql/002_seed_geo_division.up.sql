@@ -6686,6 +6686,5 @@ INSERT INTO dbo.geo_division (country, code, sort_key, code_iso, parent_code, de
 COMMIT TRANSACTION;
 GO
 
--- 播种后刷新统计信息，避免执行计划沿用旧统计
 UPDATE STATISTICS dbo.geo_division WITH FULLSCAN;
 GO

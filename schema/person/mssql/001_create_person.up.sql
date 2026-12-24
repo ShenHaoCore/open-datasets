@@ -167,7 +167,7 @@ IF NOT EXISTS (SELECT 1
                   AND object_id = OBJECT_ID(N'dbo.person_contact'))
     CREATE UNIQUE INDEX person_contact_primary_uk
         ON dbo.person_contact (person_id, contact_type)
-     WHERE is_primary = 1;
+        WHERE is_primary = 1;
 GO
 
 IF NOT EXISTS (SELECT 1
@@ -182,7 +182,7 @@ IF NOT EXISTS (SELECT 1
                 WHERE name = N'person_merged_into_idx'
                   AND object_id = OBJECT_ID(N'dbo.person'))
     CREATE INDEX person_merged_into_idx ON dbo.person (merged_into)
-     WHERE merged_into IS NOT NULL;
+        WHERE merged_into IS NOT NULL;
 GO
 
 CREATE OR ALTER VIEW dbo.person_primary_contact AS

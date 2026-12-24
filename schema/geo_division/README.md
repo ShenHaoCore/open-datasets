@@ -4,7 +4,7 @@
 
 逻辑模型：主键 `(country, code)`；下级用同国的 `parent_code` 指向上级 `code`，
 一级行政区的 `parent_code` 为 `NULL`（外键因此可用）。国家主数据仍用
-`datasets/countries`，本表从各国一级行政区起（`depth = 1` 且 `parent_code` 为 `NULL`）。
+`schema/countries`（源数据 `datasets/countries`），本表从各国一级行政区起（`depth = 1` 且 `parent_code` 为 `NULL`）。
 
 ## 文件
 

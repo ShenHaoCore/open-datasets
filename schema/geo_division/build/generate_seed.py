@@ -217,7 +217,6 @@ def render_pg_up(rows: list[dict]) -> str:
     parts.extend(render_batches(rows, "pg", PG_EOL))
     parts.append("COMMIT;")
     parts.append("")
-    parts.append("-- 播种后刷新统计信息，避免执行计划沿用旧统计")
     parts.append("ANALYZE geo_division;")
     return PG_EOL.join(parts) + PG_EOL
 
@@ -256,7 +255,6 @@ def render_mssql_up(rows: list[dict]) -> str:
     parts.append("COMMIT TRANSACTION;")
     parts.append("GO")
     parts.append("")
-    parts.append("-- 播种后刷新统计信息，避免执行计划沿用旧统计")
     parts.append("UPDATE STATISTICS dbo.geo_division WITH FULLSCAN;")
     parts.append("GO")
     return MSSQL_EOL.join(parts) + MSSQL_EOL
